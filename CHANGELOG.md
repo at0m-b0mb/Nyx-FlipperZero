@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixed
+- `tools_gen_banner.py` falls back to an installed font instead of dying on a
+  machine without the macOS faces.
+
 ### Added
 - CI gates the built artifact on alloc footprint, manifest stack and the
   absence of protocol code, and fails when the UI version constant and

@@ -37,7 +37,18 @@ os.makedirs(OUT, exist_ok=True)
 DIDOT = "/System/Library/Fonts/Supplemental/Didot.ttc"
 AVENIR = "/System/Library/Fonts/Avenir Next.ttc"
 MONO = "/System/Library/Fonts/Supplemental/Andale Mono.ttf"
-FALLBACK = "/System/Library/Fonts/Supplemental/Arial Bold.ttf"
+FALLBACK_DIRS = (
+    "/usr/share/fonts",
+    "/usr/local/share/fonts",
+    os.path.expanduser("~/.local/share/fonts"),
+)
+FALLBACK_NAMES = (
+    "DejaVuSans-Bold.ttf",
+    "LiberationSans-Bold.ttf",
+    "DejaVuSerif-Bold.ttf",
+    "LiberationSerif-Bold.ttf",
+)
+_FONT_CACHE = {}
 
 # palette — the night, and the invisible light in it
 SKY_TOP = (7, 6, 13)
@@ -90,11 +101,36 @@ class SafeBox:
         return m, what
 
 
+def _find_local(name):
+    if name in _FONT_CACHE:
+        return _FONT_CACHE[name]
+    found = None
+    for root in FALLBACK_DIRS:
+        for dirpath, _dirs, files in os.walk(root):
+            if name in files:
+                found = os.path.join(dirpath, name)
+                break
+        if found:
+            break
+    _FONT_CACHE[name] = found
+    return found
+
+
 def font(path, px, index=0):
+    """The macOS faces if present, otherwise the first usable local one."""
     try:
         return ImageFont.truetype(path, px, index=index)
     except OSError:
-        return ImageFont.truetype(FALLBACK, px)
+        pass
+    for name in FALLBACK_NAMES:
+        found = _find_local(name)
+        if not found:
+            continue
+        try:
+            return ImageFont.truetype(found, px)
+        except OSError:
+            continue
+    raise SystemExit(f"no usable font for {path}; install fonts-dejavu or fonts-liberation")
 
 
 def sky(w, h):
@@ -398,8 +434,12 @@ def render(path, W, H, capture_scale, title_px, enforce_safe):
     box.add(*fd.textbbox((x0, text_y), url, font=f_foot), "footer url")
 
     rw = fd.textlength(right, font=f_foot)
-    fd.text((w - safe - rw, text_y), right, font=f_foot, fill=VIOLET_DIM)
-    box.add(*fd.textbbox((w - safe - rw, text_y), right, font=f_foot), "footer licence")
+    # Truncate the right-aligned pen: textbbox reports ink, which can overhang
+    # the pen by a fraction with a wider fallback face, and the safe box is
+    # exact.
+    rx = int(w - safe - rw)
+    fd.text((rx, text_y), right, font=f_foot, fill=VIOLET_DIM)
+    box.add(*fd.textbbox((rx, text_y), right, font=f_foot), "footer licence")
 
     if col_w < td.textlength(tag, font=f_tag):
         raise AssertionError("the tagline is wider than the type column; shrink it or the capture")
