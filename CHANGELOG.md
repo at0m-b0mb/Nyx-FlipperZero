@@ -1,5 +1,28 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- CI gates the built artifact on alloc footprint, manifest stack and the
+  absence of protocol code, and fails when the UI version constant and
+  `fap_version` disagree.
+- CI builds Momentum and Unleashed from their own SDK indexes, so a custom
+  firmware break cannot ship on a green stock-only run.
+- The decision logic (presence latch, smoothing, level scaling, source
+  classification, settings clamp) lives in `helpers/nyx_logic.c` with no HAL
+  dependency and runs under `tests/run.sh` on the host, so CI exercises it.
+
+### Changed
+- Alert sequences and helpers moved out of nyx.c into helpers/nyx_alerts.c.
+- The probe scene keeps its meter and counters in the app instead of file statics.
+- The trend history is four samples deep instead of a 64 sample ring, cutting
+  60 bytes from every stats copy ten times a second.
+- Dead weight removed: the write only `last_seen_tick`, the never called
+  `ir_sense_is_running`, an unused `stdio.h`, and two comments that claimed
+  more than the code does.
+- Settings are stored as a fixed seven byte record, so a later field addition
+  no longer invalidates the saved file.
+
 ## v1.2
 
 A usability and honesty pass. The engine is unchanged; what changed is whether
