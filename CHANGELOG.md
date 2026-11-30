@@ -20,6 +20,9 @@
 - Dead weight removed: the write only `last_seen_tick`, the never called
   `ir_sense_is_running`, an unused `stdio.h`, and two comments that claimed
   more than the code does.
+- Screenshot captures now write the site copy as well, so the published
+  screens cannot drift from the source set; the sensitivity capture is on the
+  sheet and the site.
 - Settings are stored as a fixed seven byte record, so a later field addition
   no longer invalidates the saved file.
 
