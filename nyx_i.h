@@ -39,21 +39,6 @@ typedef enum {
     NyxCustomEventSplashDone, // intro finished or was skipped
 } NyxCustomEvent;
 
-/* Every field is a uint8_t, including the flags. This struct is written to and
- * read back from the SD card, and a _Bool holding anything other than 0 or 1 is
- * undefined the moment it is read — which means a "normalise it on load" step
- * written against a _Bool is dead code the compiler is entitled to delete,
- * because it already assumes the value is 0 or 1. Storing them as plain bytes
- * makes the clamp on load real. */
-typedef struct NyxSettings {
-    uint8_t mode_index; // 0 Auto, 1 Onboard, 2 Probe  (IrSenseMode order)
-    uint8_t sensitivity_index; // 0 High, 1 Medium, 2 Low
-    uint8_t probe_pin_index; // index into ir_sense_probe_pins()
-    uint8_t sound;
-    uint8_t vibro;
-    uint8_t led;
-    uint8_t intro; // play the boot animation (off = straight to the menu)
-} NyxSettings;
 
 typedef struct {
     Gui* gui;
@@ -69,6 +54,10 @@ typedef struct {
     SweepView* sweep_view;
     ProbeView* probe_view;
 
+    IrProbeMeter* probe_meter; // setup screen ADC handle, only while it is on top
+    uint8_t probe_tick;
+    bool probe_detected;
+
     IrSense* sense;
 
     NyxSettings settings;
@@ -76,10 +65,6 @@ typedef struct {
     bool was_present; // edge tracking for the "found" alert
     uint32_t last_click_tick; // paces the geiger clicks
 } NyxApp;
-
-/* settings labels (defined in nyx_scene_settings.c) */
-const char* nyx_settings_mode_label(uint8_t index);
-const char* nyx_settings_sensitivity_label(uint8_t index);
 
 /* alert feedback (defined in nyx.c) */
 void nyx_notify_found(NyxApp* app); // an emitter just appeared
