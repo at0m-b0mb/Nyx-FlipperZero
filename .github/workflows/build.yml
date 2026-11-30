@@ -30,6 +30,19 @@ jobs:
       - name: Build Nyx
         run: ufbt
 
+      - name: Footprint gate (loader block, stack, no protocol code)
+        run: |
+          python3 .github/scripts/check_fap_footprint.py dist/nyx.fap \
+            --text 30000 --rodata 12000 --total 40000 --stack 4096 \
+            --protocol-code fail
+
+      - name: Version constants agree
+        run: |
+          fam=$(grep -o 'fap_version="[0-9.]*"' application.fam | cut -d'"' -f2)
+          hdr=$(grep -o '#define NYX_VERSION "[0-9.]*"' nyx_i.h | cut -d'"' -f2)
+          printf 'manifest %s header %s\n' "$fam" "$hdr"
+          test "$fam" = "$hdr"
+
       - name: Upload .fap
         uses: actions/upload-artifact@v4
         with:
