@@ -12,6 +12,10 @@
   classification, settings clamp) lives in `helpers/nyx_logic.c` with no HAL
   dependency and runs under `tests/run.sh` on the host, so CI exercises it.
 
+### Changed
+- Settings are stored as a fixed seven byte record, so a later field addition
+  no longer invalidates the saved file.
+
 ## v1.2
 
 A usability and honesty pass. The engine is unchanged; what changed is whether

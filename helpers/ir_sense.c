@@ -111,6 +111,7 @@ struct IrProbeMeter {
 
 IrProbeMeter* ir_probe_meter_alloc(uint8_t pin_index) {
     build_probe_pins();
+    if(g_probe_pin_count == 0) return NULL;
     if(pin_index >= g_probe_pin_count) pin_index = 0;
 
     IrProbeMeter* m = malloc(sizeof(IrProbeMeter));

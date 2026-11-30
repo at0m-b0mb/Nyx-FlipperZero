@@ -118,3 +118,38 @@ void nyx_settings_clamp(NyxSettings* s, uint8_t pin_count) {
     s->led = !!s->led;
     s->intro = !!s->intro;
 }
+
+bool nyx_settings_from_bytes(
+    const uint8_t* raw,
+    size_t len,
+    uint8_t version,
+    NyxSettings* out,
+    uint8_t pin_count) {
+    if(!raw || !out) return false;
+
+    NyxSettings s = *out;
+    if(version == 2 || version == 3) {
+        if(len != NYX_SETTINGS_BYTES) return false;
+        s.mode_index = raw[0];
+        s.sensitivity_index = raw[1];
+        s.probe_pin_index = raw[2];
+        s.sound = raw[3];
+        s.vibro = raw[4];
+        s.led = raw[5];
+        s.intro = raw[6];
+    } else if(version == 1) {
+        if(len != NYX_SETTINGS_BYTES - 1) return false;
+        s.mode_index = raw[0];
+        s.sensitivity_index = raw[1];
+        s.probe_pin_index = raw[2];
+        s.sound = raw[3];
+        s.vibro = raw[4];
+        s.led = raw[5];
+    } else {
+        return false;
+    }
+
+    nyx_settings_clamp(&s, pin_count);
+    *out = s;
+    return true;
+}

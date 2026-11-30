@@ -157,7 +157,40 @@ static void test_clamp(void) {
     ok(s.probe_pin_index == 0, "pin with empty table", 0, s.probe_pin_index);
 }
 
+static void test_record(void) {
+    NyxSettings d = {
+        .mode_index = 0,
+        .sensitivity_index = 1,
+        .probe_pin_index = 0,
+        .sound = 1,
+        .vibro = 1,
+        .led = 1,
+        .intro = 1,
+    };
+
+    /* v1 is six bytes with no intro and carries the caller's intro forward. */
+    const uint8_t v1[6] = {2, 0, 3, 0, 1, 1};
+    NyxSettings out = d;
+    ok(nyx_settings_from_bytes(v1, 6, 1, &out, 6) == true, "v1 accepted", 1, 1);
+    ok(out.mode_index == 2 && out.probe_pin_index == 3, "v1 carried", 2, out.mode_index);
+    ok(out.sound == 0 && out.led == 1, "v1 flags", 0, out.sound);
+    ok(out.intro == 1, "v1 keeps the default intro", 1, out.intro);
+
+    /* v2 and v3 are seven bytes. Garbage is clamped, not trusted. */
+    const uint8_t v3[7] = {0xFF, 0xFF, 0xFF, 0x41, 0, 0x80, 2};
+    out = d;
+    ok(nyx_settings_from_bytes(v3, 7, 3, &out, 6) == true, "v3 accepted", 1, 1);
+    ok(out.mode_index == 0 && out.sensitivity_index == 1, "v3 clamped", 0, out.mode_index);
+    ok(out.probe_pin_index == 0 && out.sound == 1 && out.intro == 1, "v3 bytes", 0, out.probe_pin_index);
+
+    out = d;
+    ok(nyx_settings_from_bytes(v3, 5, 3, &out, 6) == false, "short v3 rejected", 0, 0);
+    ok(out.sensitivity_index == 1, "rejected leaves output alone", 1, out.sensitivity_index);
+    ok(nyx_settings_from_bytes(v1, 6, 9, &out, 6) == false, "unknown version rejected", 0, 0);
+}
+
 int main(void) {
+    test_record();
     test_presence();
     test_smooth();
     test_levels();

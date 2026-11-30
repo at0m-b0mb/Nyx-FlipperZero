@@ -88,10 +88,12 @@ void nyx_scene_settings_on_enter(void* context) {
         item, nyx_settings_sensitivity_label(app->settings.sensitivity_index));
 
     uint8_t pin_count = ir_sense_probe_pin_count();
-    item = variable_item_list_add(list, "Probe pin", pin_count, nyx_settings_probe_pin_cb, app);
-    variable_item_set_current_value_index(item, app->settings.probe_pin_index);
-    variable_item_set_current_value_text(
-        item, ir_sense_probe_pins()[app->settings.probe_pin_index].name);
+    if(pin_count > 0) {
+        item = variable_item_list_add(list, "Probe pin", pin_count, nyx_settings_probe_pin_cb, app);
+        variable_item_set_current_value_index(item, app->settings.probe_pin_index);
+        variable_item_set_current_value_text(
+            item, ir_sense_probe_pins()[app->settings.probe_pin_index].name);
+    }
 
     item = variable_item_list_add(list, "Sound", 2, nyx_settings_sound_cb, app);
     variable_item_set_current_value_index(item, app->settings.sound);
