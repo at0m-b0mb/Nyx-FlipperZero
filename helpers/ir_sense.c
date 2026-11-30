@@ -22,62 +22,8 @@
 /* Ambient null: average this many windows at arm time to fix the baseline. */
 #define PROBE_NULL_WINDOWS 8u
 
-/* Ripple below this is indistinguishable from ADC noise, so we call it steady. */
-#define PROBE_RIPPLE_FLOOR_MV 25u
-
 /* Silence timeout handed to the IR HAL, in microseconds. */
 #define ONBOARD_TIMEOUT_US 50000u
-
-/* Presence needs persistence, not one loud window.
- *
- * Thresholding a single 100 ms window is wrong in both directions, and holding
- * the device in front of a real camera shows why. Measured over 15 s with a
- * dome camera's illuminator sitting directly in front of the receiver: 143 of
- * 155 windows read exactly zero, and four read 10-15% of full scale. A
- * per-window threshold turns those four blips into four separate "IR EMITTER"
- * alarms with the tone and the LED, each dropping out a moment later. The
- * detector chatters -- and worse, it claims a find it cannot stand behind.
- *
- * So presence asks a different question: has this kept happening? One bit per
- * window in a shift register; assert once at least ASSERT_HITS of the last
- * HISTORY_BITS windows cleared the floor, release only when the whole window is
- * silent. Something genuinely there keeps producing activity and latches at
- * once; a stray blip never does. Hysteretic by construction, no timer to tune,
- * and immune to the tick counter wrapping because there is no clock in it.
- *
- * This deliberately makes Nyx quieter, not louder. An illuminator running at
- * steady DC is invisible to the onboard TSOP at any threshold, and inventing a
- * detection out of noise would be the dishonest way to look capable. That case
- * is exactly what Probe mode exists for. */
-#define PRESENCE_HISTORY_BITS 16u // 1.6 s of windows
-#define PRESENCE_ASSERT_HITS  3u
-
-typedef struct {
-    uint16_t history; // one bit per window, newest in bit 0
-    bool asserted;
-} PresenceLatch;
-
-static bool presence_update(PresenceLatch* l, uint32_t value, uint32_t rise) {
-    l->history = (uint16_t)((l->history << 1) | (value >= rise ? 1u : 0u));
-    const uint8_t hits = (uint8_t)__builtin_popcount(l->history);
-
-    if(hits >= PRESENCE_ASSERT_HITS) {
-        l->asserted = true;
-    } else if(hits == 0) {
-        l->asserted = false; // only true silence clears it
-    }
-    return l->asserted;
-}
-
-/* Fast attack, slow release.
- *
- * A symmetric EMA collapses the meter between bursts, so the ring empties while
- * you are still pointing at the source. Rising fast keeps the "getting warmer"
- * cue responsive while you pan; falling slowly keeps the reading legible. */
-static uint8_t level_smooth(uint8_t prev, uint8_t raw) {
-    if(raw > prev) return (uint8_t)((prev + 3u * raw) / 4u);
-    return (uint8_t)((prev * 7u + raw) / 8u);
-}
 
 /* Full-scale per sensitivity index (0 High, 1 Med, 2 Low). */
 static const uint32_t onboard_full_scale_eps[3] = {400u, 1200u, 3000u}; // edges/sec
@@ -165,6 +111,7 @@ struct IrProbeMeter {
 
 IrProbeMeter* ir_probe_meter_alloc(uint8_t pin_index) {
     build_probe_pins();
+    if(g_probe_pin_count == 0) return NULL;
     if(pin_index >= g_probe_pin_count) pin_index = 0;
 
     IrProbeMeter* m = malloc(sizeof(IrProbeMeter));
@@ -225,53 +172,6 @@ struct IrSense {
     IrStats stats; // guarded by mutex
 };
 
-static void ir_stats_clear_counters(IrStats* s) {
-    s->present = false;
-    s->level = 0;
-    s->peak = 0;
-    s->trend = 0;
-    s->kind = IrSourceNone;
-    s->hits = 0;
-    s->last_seen_tick = 0;
-    s->raw_mv = 0;
-    s->ripple_mv = 0;
-    s->freq_hz = 0;
-    s->edges_per_sec = 0;
-    s->trace_head = 0;
-    memset(s->trace, 0, sizeof(s->trace));
-}
-
-/* Push one level sample and derive peak / trend / hit count. Call with the
- * mutex held. Returns the level from 300 ms ago, which is what makes the
- * "getting warmer" arrow meaningful while you pan the room. */
-static void ir_stats_commit(IrSense* s, uint8_t level, bool present) {
-    IrStats* st = &s->stats;
-
-    uint8_t prev_head = st->trace_head;
-    uint8_t ref_idx = (uint8_t)((prev_head + NYX_TRACE_LEN - 3u) % NYX_TRACE_LEN);
-    uint8_t ref = st->trace[ref_idx];
-
-    st->level = level;
-    if(level > st->peak) st->peak = level;
-
-    if(level > ref + 3) {
-        st->trend = 1;
-    } else if(ref > level + 3) {
-        st->trend = -1;
-    } else {
-        st->trend = 0;
-    }
-
-    if(present) {
-        st->last_seen_tick = furi_get_tick();
-        if(!st->present) st->hits++;
-    }
-    st->present = present;
-
-    st->trace_head = (uint8_t)((st->trace_head + 1u) % NYX_TRACE_LEN);
-    st->trace[st->trace_head] = level;
-}
-
 /* ---------------- onboard path (TSOP-75338) ---------------- */
 
 static void ir_sense_capture_isr(void* ctx, bool level, uint32_t duration) {
@@ -311,7 +211,7 @@ static int32_t ir_sense_worker_onboard(IrSense* s) {
     furi_mutex_release(s->mutex);
 
     uint8_t ema = 0;
-    PresenceLatch latch = {0};
+    NyxPresence latch = {0};
 
     while(s->running) {
         furi_delay_ms(WINDOW_MS);
@@ -324,22 +224,15 @@ static int32_t ir_sense_worker_onboard(IrSense* s) {
         FURI_CRITICAL_EXIT();
 
         uint32_t eps = edges * (1000u / WINDOW_MS);
-        uint32_t full = onboard_full_scale_eps[s->sensitivity];
-        uint32_t activity = (eps * 100u) / full;
-        if(activity > 100u) activity = 100u;
+        uint8_t raw = nyx_onboard_raw(
+            eps, onboard_full_scale_eps[s->sensitivity], mark_us, WINDOW_MS * 1000u);
 
-        /* A receiver holding its output asserted is also a strong reading, even
-         * when it produces few edges — take whichever says "louder". */
-        uint32_t duty = (mark_us * 100u) / (WINDOW_MS * 1000u);
-        if(duty > 100u) duty = 100u;
-        uint8_t raw = (uint8_t)(activity > duty ? activity : duty);
-
-        ema = level_smooth(ema, raw);
-        bool present = presence_update(&latch, raw, ONBOARD_PRESENT_PCT);
+        ema = nyx_level_smooth(ema, raw);
+        bool present = nyx_presence_update(&latch, raw, ONBOARD_PRESENT_PCT);
 
         furi_mutex_acquire(s->mutex, FuriWaitForever);
         if(s->reset_req) {
-            ir_stats_clear_counters(&s->stats);
+            nyx_stats_clear(&s->stats);
             /* Carry the current verdict across the clear. Zeroing it would make
              * the commit below see a false rising edge and count the detection
              * that is still in progress as a brand new one, so "OK zero" would
@@ -353,7 +246,7 @@ static int32_t ir_sense_worker_onboard(IrSense* s) {
         s->stats.edges_per_sec = eps;
         /* Onboard only ever sees modulation — that is the whole limitation. */
         s->stats.kind = present ? IrSourcePulsed : IrSourceNone;
-        ir_stats_commit(s, ema, present);
+        nyx_stats_commit(&s->stats, ema, present, furi_get_tick());
         furi_mutex_release(s->mutex);
     }
 
@@ -403,7 +296,7 @@ static void probe_sample_burst(
     }
     /* Two crossings per cycle. Only meaningful if there is ripple to cross. */
     *freq_hz =
-        (*ripple_mv > PROBE_RIPPLE_FLOOR_MV) ? (uint16_t)((crossings * 1000u) / (2u * PROBE_BURST_MS)) : 0u;
+        (*ripple_mv > NYX_RIPPLE_FLOOR_MV) ? (uint16_t)((crossings * 1000u) / (2u * PROBE_BURST_MS)) : 0u;
 }
 
 static int32_t ir_sense_worker_probe(IrSense* s) {
@@ -441,7 +334,7 @@ static int32_t ir_sense_worker_probe(IrSense* s) {
 
     uint16_t baseline = 0;
     uint8_t ema = 0;
-    PresenceLatch latch = {0};
+    NyxPresence latch = {0};
     bool nulled = false;
     uint32_t null_acc = 0;
     uint32_t null_n = 0;
@@ -479,27 +372,14 @@ static int32_t ir_sense_worker_probe(IrSense* s) {
         }
 
         uint16_t excess = (mean_mv > baseline) ? (uint16_t)(mean_mv - baseline) : 0u;
-        uint32_t full = probe_full_scale_mv[s->sensitivity];
-        uint32_t lvl = ((uint32_t)excess * 100u) / full;
-        if(lvl > 100u) lvl = 100u;
-
-        ema = level_smooth(ema, (uint8_t)lvl);
-        bool present = presence_update(&latch, excess, probe_floor_mv[s->sensitivity]);
-
-        IrSourceKind kind = IrSourceNone;
-        if(present) {
-            if(ripple_mv <= PROBE_RIPPLE_FLOOR_MV) {
-                kind = IrSourceSteady; // flat DC — the night-vision signature
-            } else if(freq_hz >= 70u && freq_hz <= 150u) {
-                kind = IrSourceFlicker; // riding the mains — a lamp, not a camera
-            } else {
-                kind = IrSourcePulsed;
-            }
-        }
+        uint8_t level = nyx_probe_level(excess, probe_full_scale_mv[s->sensitivity]);
+        ema = nyx_level_smooth(ema, level);
+        bool present = nyx_presence_update(&latch, excess, probe_floor_mv[s->sensitivity]);
+        IrSourceKind kind = nyx_classify_kind(present, ripple_mv, freq_hz);
 
         furi_mutex_acquire(s->mutex, FuriWaitForever);
         if(s->reset_req) {
-            ir_stats_clear_counters(&s->stats);
+            nyx_stats_clear(&s->stats);
             s->stats.present = present; // see the onboard path for why
             s->reset_req = false;
             ema = 0;
@@ -511,7 +391,7 @@ static int32_t ir_sense_worker_probe(IrSense* s) {
         s->stats.ripple_mv = ripple_mv;
         s->stats.freq_hz = freq_hz;
         s->stats.kind = kind;
-        ir_stats_commit(s, ema, present);
+        nyx_stats_commit(&s->stats, ema, present, furi_get_tick());
         furi_mutex_release(s->mutex);
 
         furi_delay_ms(WINDOW_MS - PROBE_BURST_MS);
@@ -569,7 +449,7 @@ IrSense* ir_sense_alloc(void) {
     s->mode = IrSenseModeAuto;
     s->sensitivity = 1; // Medium
     s->probe_pin_index = 0;
-    ir_stats_clear_counters(&s->stats);
+    nyx_stats_clear(&s->stats);
     return s;
 }
 
@@ -607,7 +487,7 @@ void ir_sense_start(IrSense* s) {
     }
 
     furi_mutex_acquire(s->mutex, FuriWaitForever);
-    ir_stats_clear_counters(&s->stats);
+    nyx_stats_clear(&s->stats);
     s->stats.error = IrSenseErrorNone;
     s->stats.baseline_mv = 0;
     /* The views outlive a single sweep, so a stale `armed` / `active_mode` from
@@ -655,7 +535,7 @@ void ir_sense_reset(IrSense* s) {
         s->reset_req = true; // the worker clears on its next window
     } else {
         furi_mutex_acquire(s->mutex, FuriWaitForever);
-        ir_stats_clear_counters(&s->stats);
+        nyx_stats_clear(&s->stats);
         furi_mutex_release(s->mutex);
     }
 }
