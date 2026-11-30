@@ -10,8 +10,8 @@ typedef struct SweepView SweepView;
 typedef enum {
     SweepViewEventResetPeak, // OK
     SweepViewEventRenull, // long OK
-    SweepViewEventSensUp, // Right — more gain
-    SweepViewEventSensDown, // Left — less gain
+    SweepViewEventSensUp, // Right - more gain
+    SweepViewEventSensDown, // Left - less gain
 } SweepViewEvent;
 
 typedef void (*SweepViewCallback)(void* context, SweepViewEvent event);

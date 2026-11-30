@@ -34,8 +34,8 @@ typedef enum {
 typedef enum {
     NyxCustomEventReset = 100, // OK on the sweep screen clears peak/hits
     NyxCustomEventRenull, // long OK re-captures the ambient baseline
-    NyxCustomEventSensUp, // Right on the sweep screen — more gain
-    NyxCustomEventSensDown, // Left on the sweep screen — less gain
+    NyxCustomEventSensUp, // Right on the sweep screen - more gain
+    NyxCustomEventSensDown, // Left on the sweep screen - less gain
     NyxCustomEventSplashDone, // intro finished or was skipped
 } NyxCustomEvent;
 

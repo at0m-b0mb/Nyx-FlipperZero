@@ -13,7 +13,7 @@
 /* Probe sampling. We sample a dense burst rather than trickling reads across
  * the whole window, so that the samples are contiguous in time and ripple
  * frequency is actually recoverable. 128 samples at 250 us = a 32 ms burst,
- * which holds ~3 cycles of 100 Hz mains flicker — enough to tell mains from a
+ * which holds ~3 cycles of 100 Hz mains flicker - enough to tell mains from a
  * faster PWM. The thread then sleeps out the rest of the window. */
 #define PROBE_BURST_SAMPLES 128u
 #define PROBE_SAMPLE_US     250u
@@ -33,8 +33,8 @@ static const uint32_t onboard_full_scale_eps[3] = {400u, 1200u, 3000u}; // edges
  * This used to be an absolute edges/sec floor, which quietly disagreed with the
  * meter: the meter reads whichever of edge-rate or output duty cycle is louder,
  * but presence only ever looked at edge rate. A TSOP pointed at a strong source
- * often holds its output asserted instead of toggling — high duty, almost no
- * edges — so the ring would fill while the verdict still said nothing was
+ * often holds its output asserted instead of toggling - high duty, almost no
+ * edges - so the ring would fill while the verdict still said nothing was
  * there. Testing the same combined number the meter shows keeps the two
  * honest with each other. 5% of full scale reproduces the old edges/sec floor
  * exactly at every sensitivity (20/400, 60/1200, 150/3000). */
@@ -81,7 +81,7 @@ bool ir_sense_probe_detect(uint8_t pin_index) {
     if(pin_index >= g_probe_pin_count) return false;
     const GpioPin* pin = g_probe_pins[pin_index].pin;
 
-    /* Pull-up divider test — see the header for why a low reading means loaded. */
+    /* Pull-up divider test - see the header for why a low reading means loaded. */
     furi_hal_gpio_init(pin, GpioModeInput, GpioPullUp, GpioSpeedLow);
     furi_delay_ms(2);
     bool loaded = !furi_hal_gpio_read(pin);
@@ -244,7 +244,7 @@ static int32_t ir_sense_worker_onboard(IrSense* s) {
             latch.asserted = false;
         }
         s->stats.edges_per_sec = eps;
-        /* Onboard only ever sees modulation — that is the whole limitation. */
+        /* Onboard only ever sees modulation - that is the whole limitation. */
         s->stats.kind = present ? IrSourcePulsed : IrSourceNone;
         nyx_stats_commit(&s->stats, ema, present, furi_get_tick());
         furi_mutex_release(s->mutex);
@@ -259,7 +259,7 @@ static int32_t ir_sense_worker_onboard(IrSense* s) {
 /* Sample a contiguous burst and reduce it to mean / peak-to-peak / dominant
  * ripple frequency. Frequency comes from counting mean crossings, which is
  * crude but costs nothing and only has to separate "mains lamp" from "faster
- * than mains" — we are not trying to measure a spectrum. */
+ * than mains" - we are not trying to measure a spectrum. */
 static void probe_sample_burst(
     FuriHalAdcHandle* handle,
     FuriHalAdcChannel channel,

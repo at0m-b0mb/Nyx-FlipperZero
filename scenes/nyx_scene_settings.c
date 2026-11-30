@@ -113,7 +113,7 @@ void nyx_scene_settings_on_enter(void* context) {
     variable_item_set_current_value_index(item, app->settings.intro);
     variable_item_set_current_value_text(item, app->settings.intro ? "ON" : "OFF");
 
-    /* Keep the cursor where the user left it — this list is long enough that
+    /* Keep the cursor where the user left it - this list is long enough that
      * being thrown back to the top after every visit is a real annoyance. */
     variable_item_list_set_selected_item(
         list, scene_manager_get_scene_state(app->scene_manager, NyxSceneSettings));

@@ -1,6 +1,6 @@
 #include "../nyx_i.h"
 
-/* The setup screen keeps its own ADC handle — the sweep worker is stopped
+/* The setup screen keeps its own ADC handle - the sweep worker is stopped
  * whenever this scene is on top, so there is no contention. */
 void nyx_scene_probe_on_enter(void* context) {
     NyxApp* app = context;

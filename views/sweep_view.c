@@ -9,7 +9,7 @@
  * answers one of two questions you ask while walking a room: "is there IR here"
  * and "am I getting warmer".
  *
- * The hero is an eye — Nyx watching back. Its ring fills clockwise with the
+ * The hero is an eye - Nyx watching back. Its ring fills clockwise with the
  * live level, a tick marks your best reading so far, and the pupil dilates as
  * you close on a source; when it locks on, glare spikes rotate around the iris.
  * A trend arrow on the right says whether you are getting warmer. You hunt by
@@ -246,7 +246,7 @@ static void sweep_view_draw(Canvas* canvas, void* model) {
         return;
     }
 
-    /* Probe mode holds the meter back until the ambient null is captured —
+    /* Probe mode holds the meter back until the ambient null is captured - 
      * a reading before then would be measuring the room, not the emitter. */
     if(m->armed && m->active_mode == IrSenseModeProbe && m->baseline_mv == 0) {
         draw_nulling(canvas, m);
@@ -306,7 +306,7 @@ static void sweep_view_draw(Canvas* canvas, void* model) {
          * glyphs occupy rows 3-10 and rows 1-2 stay empty; "NYX" starts at x=4;
          * the live dot ends at x=122; the trend arrow ends at x=120; and the
          * eye is drawn at radius 13 rather than 15 so its left edge lands at
-         * x=8. The frame also stops above the strip on purpose — a frame's
+         * x=8. The frame also stops above the strip on purpose - a frame's
          * bottom edge is real ink, and one row lower it would land exactly on
          * the baseline of the strip's own text and shave it. */
         canvas_draw_frame(canvas, 0, 0, 128, STRIP_TOP);

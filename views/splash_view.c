@@ -6,7 +6,7 @@
 
 /* Boot intro. Nyx is the night goddess; a covert camera has to light the dark
  * to see, so the intro is an eye opening in the dark while IR wave-rings wash
- * over it. It runs ~1.6 s and any key skips it — a splash you cannot skip is a
+ * over it. It runs ~1.6 s and any key skips it - a splash you cannot skip is a
  * splash people learn to resent.
  *
  * Timeline, in 100 ms ticks:
@@ -43,7 +43,7 @@ static void draw_lid(Canvas* canvas, float open, int sign) {
     for(int i = 0; i <= 24; i++) {
         float t = (float)i / 24.0f; // 0..1 across the width
         int x = SPLASH_EYE_CX - SPLASH_EYE_HALF_W + (int)(t * 2 * SPLASH_EYE_HALF_W);
-        /* sinf gives the almond curve — zero at the corners, max at centre. */
+        /* sinf gives the almond curve - zero at the corners, max at centre. */
         int y = SPLASH_EYE_CY + sign * (int)(sinf(t * (float)M_PI) * SPLASH_EYE_HALF_H * open);
         if(i) canvas_draw_line(canvas, prev_x, prev_y, x, y);
         prev_x = x;
@@ -53,7 +53,7 @@ static void draw_lid(Canvas* canvas, float open, int sign) {
 
 /* A ring of dots rather than canvas_draw_circle, because a full circle at these
  * radii sweeps down through the wordmark and the tagline and strikes them
- * through — the rings have to stop where the type starts. Plotting the ring
+ * through - the rings have to stop where the type starts. Plotting the ring
  * point by point is the only way to clip it; the canvas has no clip region, and
  * the dotted texture suits light spilling outward anyway. */
 static void draw_wave_ring(Canvas* canvas, int radius) {

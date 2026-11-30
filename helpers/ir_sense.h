@@ -10,7 +10,7 @@
 /* Nyx senses infrared two different ways, because the Flipper's own IR receiver
  * physically cannot do the whole job.
  *
- *   ONBOARD — the built-in TSOP-75338 on PA0. It is a *demodulating* receiver:
+ *   ONBOARD - the built-in TSOP-75338 on PA0. It is a *demodulating* receiver:
  *     a band-pass filter centred on 38 kHz plus AGC, designed to pull remote
  *     control codes out of a sunlit room. That filter throws away anything that
  *     is not modulated near its centre frequency, so a covert camera whose
@@ -19,7 +19,7 @@
  *     link ports, PIR floodlights, and PWM-driven illuminators whose switching
  *     edges carry enough harmonic energy into the passband.
  *
- *   PROBE — an external IR phototransistor on a GPIO ADC pin. A bare junction
+ *   PROBE - an external IR phototransistor on a GPIO ADC pin. A bare junction
  *     has no filter and no AGC, so it responds to steady light. This is the
  *     mode that actually finds a night-vision camera, and it can also tell a
  *     DC illuminator apart from a mains-flickering lamp by looking at ripple.
@@ -37,7 +37,7 @@ void ir_sense_set_mode(IrSense* s, IrSenseMode mode);
 
 /* Sensitivity 0 = High, 1 = Medium, 2 = Low. Sets the noise floor a window must
  * clear to count, and the full-scale point of the meter. Safe to call while the
- * sweep is running — the sweep screen's Left/Right keys do exactly that, and the
+ * sweep is running - the sweep screen's Left/Right keys do exactly that, and the
  * next window picks the new value up. */
 void ir_sense_set_sensitivity(IrSense* s, uint8_t index);
 

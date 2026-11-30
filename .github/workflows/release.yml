@@ -11,7 +11,7 @@ permissions:
 # A .fap bakes in the API version of the SDK it was built against, and the
 # loader refuses to run one that is ahead of the firmware ("API version mismatch").
 # Official firmware tracks the release channel, while Unleashed / RogueMaster /
-# Momentum track dev — no single build serves both, so a tag produces one of each.
+# Momentum track dev - no single build serves both, so a tag produces one of each.
 jobs:
   build:
     runs-on: ubuntu-latest

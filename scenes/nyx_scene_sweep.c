@@ -20,7 +20,7 @@ static void nyx_sweep_event_cb(void* context, SweepViewEvent event) {
         custom = NyxCustomEventSensDown;
         break;
     }
-    /* Never touch app state from the input callback — hand it to the scene on
+    /* Never touch app state from the input callback - hand it to the scene on
      * the dispatcher thread instead. */
     view_dispatcher_send_custom_event(app->view_dispatcher, custom);
 }
@@ -125,7 +125,7 @@ void nyx_scene_sweep_on_exit(void* context) {
     NyxApp* app = context;
     ir_sense_stop(app->sense);
 
-    /* A gain change made out here is a real preference, so keep it — but write
+    /* A gain change made out here is a real preference, so keep it - but write
      * it once on the way out, never mid-sweep: the card is slow and this is the
      * dispatcher thread that also has to keep draining input. */
     if(app->settings.sensitivity_index != entry_sensitivity) {

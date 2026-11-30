@@ -9,7 +9,7 @@
  *   2) a live check, so you can prove the thing works before you trust a sweep
  *
  * Page 2 matters more than it looks. A probe that is wired wrong reads a flat
- * zero, which is indistinguishable from "this room is clean" — so Nyx gives you
+ * zero, which is indistinguishable from "this room is clean" - so Nyx gives you
  * a way to make the needle move on demand with a TV remote.
  */
 
@@ -52,7 +52,7 @@ static void draw_header(Canvas* canvas, const ProbeModel* m) {
     canvas_draw_line(canvas, 0, 11, 127, 11);
 }
 
-/* A small arrowhead at (x,y), pointing down-right — the "light falls on me"
+/* A small arrowhead at (x,y), pointing down-right - the "light falls on me"
  * marker that turns a plain transistor symbol into a photo- one. */
 static void draw_light_arrow(Canvas* canvas, int x, int y) {
     canvas_draw_line(canvas, x - 7, y - 7, x, y);
@@ -173,7 +173,7 @@ static bool probe_view_input(InputEvent* event, void* context) {
     if(event->type != InputTypeShort) return false;
 
     if(event->key == InputKeyOk) {
-        /* The peak is the whole point of the check page — you wave a remote at
+        /* The peak is the whole point of the check page - you wave a remote at
          * the probe, then want to try again without leaving the screen. */
         with_view_model(v->view, ProbeModel * m, { m->peak_mv = 0; }, true);
         return true;

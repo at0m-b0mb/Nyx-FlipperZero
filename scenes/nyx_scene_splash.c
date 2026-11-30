@@ -14,7 +14,7 @@ void nyx_scene_splash_on_enter(void* context) {
     NyxApp* app = context;
 
     if(scene_manager_get_scene_state(app->scene_manager, NyxSceneSplash) == 1) {
-        /* Came back here via Back from the menu — this is the app's exit. */
+        /* Came back here via Back from the menu - this is the app's exit. */
         view_dispatcher_stop(app->view_dispatcher);
         return;
     }
