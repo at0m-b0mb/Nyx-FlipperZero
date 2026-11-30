@@ -54,6 +54,10 @@ typedef struct {
     SweepView* sweep_view;
     ProbeView* probe_view;
 
+    IrProbeMeter* probe_meter; // setup screen ADC handle, only while it is on top
+    uint8_t probe_tick;
+    bool probe_detected;
+
     IrSense* sense;
 
     NyxSettings settings;
@@ -61,10 +65,6 @@ typedef struct {
     bool was_present; // edge tracking for the "found" alert
     uint32_t last_click_tick; // paces the geiger clicks
 } NyxApp;
-
-/* settings labels (defined in nyx_scene_settings.c) */
-const char* nyx_settings_mode_label(uint8_t index);
-const char* nyx_settings_sensitivity_label(uint8_t index);
 
 /* alert feedback (defined in nyx.c) */
 void nyx_notify_found(NyxApp* app); // an emitter just appeared

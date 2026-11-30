@@ -1,6 +1,6 @@
 #include "../nyx_i.h"
 
-const char* nyx_settings_mode_label(uint8_t index) {
+static const char* nyx_settings_mode_label(uint8_t index) {
     switch(index) {
     case IrSenseModeOnboard:
         return "Onboard";
@@ -11,7 +11,7 @@ const char* nyx_settings_mode_label(uint8_t index) {
     }
 }
 
-const char* nyx_settings_sensitivity_label(uint8_t index) {
+static const char* nyx_settings_sensitivity_label(uint8_t index) {
     switch(index) {
     case 0:
         return "High";
