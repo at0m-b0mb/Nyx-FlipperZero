@@ -19,9 +19,11 @@
  * DC illuminator from a mains-flickering lamp by its ripple. Both are
  * listen-only. */
 
-/* Trend history: the live sample plus the samples behind it. The lag is what
- * the "getting warmer" arrow compares against. */
-#define NYX_TRACE_LEN 64u
+/* Trend history: the live sample plus the three the arrow compares against.
+ * This was a 64 sample ring left over from a sparkline that no longer exists,
+ * so 60 bytes rode in every IrStats copy, ten times a second, for history
+ * nothing read. */
+#define NYX_TRACE_LEN 4u
 #define NYX_TREND_LAG 3u
 
 /* Ripple below this is indistinguishable from ADC noise, so we call it steady. */

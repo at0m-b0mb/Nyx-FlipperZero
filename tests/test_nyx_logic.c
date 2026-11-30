@@ -119,6 +119,13 @@ static void test_stats(void) {
     ok(st.peak == 40, "peak survives a dip", 40, (long)st.peak);
     ok(st.kind == IrSourceNone, "absent kind", IrSourceNone, st.kind);
 
+    /* Clear must wipe every slot the trend can read, or a stale sample decides
+     * the arrow after a reset. */
+    IrStats fresh;
+    memset(&fresh, 0xFF, sizeof(fresh));
+    nyx_stats_clear(&fresh);
+    ok(sizeof(fresh.trace) == 4, "trace is four deep", 4, (long)sizeof(fresh.trace));
+
     /* Trend compares three windows back, not one. */
     IrStats tr;
     nyx_stats_clear(&tr);
