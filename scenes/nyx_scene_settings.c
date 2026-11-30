@@ -1,6 +1,6 @@
 #include "../nyx_i.h"
 
-const char* nyx_settings_mode_label(uint8_t index) {
+static const char* nyx_settings_mode_label(uint8_t index) {
     switch(index) {
     case IrSenseModeOnboard:
         return "Onboard";
@@ -11,7 +11,7 @@ const char* nyx_settings_mode_label(uint8_t index) {
     }
 }
 
-const char* nyx_settings_sensitivity_label(uint8_t index) {
+static const char* nyx_settings_sensitivity_label(uint8_t index) {
     switch(index) {
     case 0:
         return "High";
@@ -88,10 +88,12 @@ void nyx_scene_settings_on_enter(void* context) {
         item, nyx_settings_sensitivity_label(app->settings.sensitivity_index));
 
     uint8_t pin_count = ir_sense_probe_pin_count();
-    item = variable_item_list_add(list, "Probe pin", pin_count, nyx_settings_probe_pin_cb, app);
-    variable_item_set_current_value_index(item, app->settings.probe_pin_index);
-    variable_item_set_current_value_text(
-        item, ir_sense_probe_pins()[app->settings.probe_pin_index].name);
+    if(pin_count > 0) {
+        item = variable_item_list_add(list, "Probe pin", pin_count, nyx_settings_probe_pin_cb, app);
+        variable_item_set_current_value_index(item, app->settings.probe_pin_index);
+        variable_item_set_current_value_text(
+            item, ir_sense_probe_pins()[app->settings.probe_pin_index].name);
+    }
 
     item = variable_item_list_add(list, "Sound", 2, nyx_settings_sound_cb, app);
     variable_item_set_current_value_index(item, app->settings.sound);
@@ -111,7 +113,7 @@ void nyx_scene_settings_on_enter(void* context) {
     variable_item_set_current_value_index(item, app->settings.intro);
     variable_item_set_current_value_text(item, app->settings.intro ? "ON" : "OFF");
 
-    /* Keep the cursor where the user left it — this list is long enough that
+    /* Keep the cursor where the user left it - this list is long enough that
      * being thrown back to the top after every visit is a real annoyance. */
     variable_item_list_set_selected_item(
         list, scene_manager_get_scene_state(app->scene_manager, NyxSceneSettings));
