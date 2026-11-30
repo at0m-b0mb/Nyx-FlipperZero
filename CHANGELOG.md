@@ -8,6 +8,9 @@
   `fap_version` disagree.
 - CI builds Momentum and Unleashed from their own SDK indexes, so a custom
   firmware break cannot ship on a green stock-only run.
+- The decision logic (presence latch, smoothing, level scaling, source
+  classification, settings clamp) lives in `helpers/nyx_logic.c` with no HAL
+  dependency and runs under `tests/run.sh` on the host, so CI exercises it.
 
 ## v1.2
 

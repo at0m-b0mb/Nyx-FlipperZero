@@ -61,18 +61,8 @@ void nyx_store_settings_load(NyxSettings* s) {
         loaded.led = v1.led;
     }
 
-    /* Never trust a file to index an array. Clamp everything that later
-     * subscripts a table or drives a HAL enum. */
-    if(loaded.mode_index > IrSenseModeProbe) loaded.mode_index = IrSenseModeAuto;
-    if(loaded.sensitivity_index > 2) loaded.sensitivity_index = 1;
-    uint8_t pin_count = ir_sense_probe_pin_count();
-    if(pin_count == 0 || loaded.probe_pin_index >= pin_count) loaded.probe_pin_index = 0;
-    /* These are plain bytes off a card anyone can write, and they reach
-     * variable_item_set_current_value_index(), so clamp rather than trust. */
-    loaded.sound = !!loaded.sound;
-    loaded.vibro = !!loaded.vibro;
-    loaded.led = !!loaded.led;
-    loaded.intro = !!loaded.intro;
+    /* Never trust a file to index an array. */
+    nyx_settings_clamp(&loaded, ir_sense_probe_pin_count());
 
     *s = loaded;
 }
