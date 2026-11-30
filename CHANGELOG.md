@@ -13,6 +13,7 @@
   dependency and runs under `tests/run.sh` on the host, so CI exercises it.
 
 ### Changed
+- Alert sequences and helpers moved out of nyx.c into helpers/nyx_alerts.c.
 - The probe scene keeps its meter and counters in the app instead of file statics.
 - Settings are stored as a fixed seven byte record, so a later field addition
   no longer invalidates the saved file.

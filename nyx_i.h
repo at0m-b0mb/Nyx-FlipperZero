@@ -40,7 +40,7 @@ typedef enum {
 } NyxCustomEvent;
 
 
-typedef struct {
+typedef struct NyxApp {
     Gui* gui;
     ViewDispatcher* view_dispatcher;
     SceneManager* scene_manager;
@@ -66,8 +66,4 @@ typedef struct {
     uint32_t last_click_tick; // paces the geiger clicks
 } NyxApp;
 
-/* alert feedback (defined in nyx.c) */
-void nyx_notify_found(NyxApp* app); // an emitter just appeared
-void nyx_notify_gone(NyxApp* app); // it dropped out
-void nyx_notify_click(NyxApp* app); // single geiger tick
-void nyx_notify_present_led(NyxApp* app); // steady "locked" blink
+#include "helpers/nyx_alerts.h"
