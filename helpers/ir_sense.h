@@ -47,11 +47,6 @@ void ir_sense_set_probe_pin(IrSense* s, uint8_t pin_index);
 void ir_sense_start(IrSense* s);
 void ir_sense_stop(IrSense* s);
 
-/* True only while a path is actually sensing. A worker that could not take the
- * hardware clears this on its way out, so a caller cannot be told a dead sweep
- * is live. */
-bool ir_sense_is_running(IrSense* s);
-
 /* Clear peak / hits / trace without dropping the sensor. */
 void ir_sense_reset(IrSense* s);
 

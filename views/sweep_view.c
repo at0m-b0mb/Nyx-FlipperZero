@@ -67,8 +67,8 @@ static const char* proximity_word(uint8_t level) {
     return "FAINT";
 }
 
-/* Short enough for the header, and the same three words the Settings list uses
- * so the two screens cannot be read as different scales. */
+/* Short words for the header. Deliberately shorter than the Settings words, in
+ * the same order, so the two cannot be read as different scales. */
 static const char* sens_word(uint8_t index) {
     switch(index) {
     case 0:

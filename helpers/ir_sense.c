@@ -56,7 +56,7 @@ static void build_probe_pins(void) {
     if(g_probe_pins_built) return;
     for(size_t i = 0; i < gpio_pins_count && g_probe_pin_count < MAX_PROBE_PINS; i++) {
         if(gpio_pins[i].channel == FuriHalAdcChannelNone) continue;
-        if(gpio_pins[i].debug) continue; // SWD pins: connecting here fights the debugger
+        if(gpio_pins[i].debug) continue; // internal pins: SWD, USART, speaker, IR TX
         g_probe_pins[g_probe_pin_count].pin = gpio_pins[i].pin;
         g_probe_pins[g_probe_pin_count].name = gpio_pins[i].name;
         g_probe_pins[g_probe_pin_count].header_number = gpio_pins[i].number;
@@ -522,11 +522,6 @@ void ir_sense_stop(IrSense* s) {
     furi_thread_join(s->thread);
     furi_thread_free(s->thread);
     s->thread = NULL;
-}
-
-bool ir_sense_is_running(IrSense* s) {
-    furi_assert(s);
-    return s->running;
 }
 
 void ir_sense_reset(IrSense* s) {

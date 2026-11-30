@@ -1,5 +1,4 @@
 #include "nyx_i.h"
-#include <stdio.h>
 #include <string.h>
 
 /* ---------------- view dispatcher plumbing ---------------- */
