@@ -20,8 +20,10 @@ than pulling in a generated stub. From flipper.proto:
       22 = Gui.ScreenFrame { bytes data = 1 }
       23 = Gui.SendInputEventRequest { key = 1, type = 2 }
 
-Screenshots come out at the panel's native 128x64 (what the Flipper app catalog
-wants) plus a 4x nearest-neighbour upscale for the README.
+Screenshots come out at the panel's native 128x64 plus a 4x nearest-neighbour
+upscale for the README and the site. The native files are for diffing; a
+catalog submission points at the 4x files, because its bundler does the
+downscale itself and rejects an already 1x image.
 """
 import argparse
 import glob
@@ -346,7 +348,10 @@ def save(img, name, scale=4):
         )
 
     up.save(os.path.join(SHOTS, f"{name}@{scale}x.png"))
-    print(f"  saved {name}.png (128x64, 1-bit) + @{scale}x in qFlipper's palette")
+    site = os.path.join(HERE, "docs", "shots")
+    os.makedirs(site, exist_ok=True)
+    up.save(os.path.join(site, f"{name}@{scale}x.png"))
+    print(f"  saved {name}.png (128x64, 1-bit) + @{scale}x in qFlipper's palette and docs/shots")
     return native
 
 
@@ -554,6 +559,7 @@ SHEET = [
     ("splash", "Boot intro"),
     ("menu", "Main menu"),
     ("sweep", "Sweep — closing in"),
+    ("sweep_sens", "Sweep — sensitivity, live"),
     ("sweep_alarm", "Sweep — locked on"),
     ("probe_wiring", "Probe Setup — wiring"),
     ("probe_check", "Probe Setup — live check"),

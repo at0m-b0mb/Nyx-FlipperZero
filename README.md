@@ -67,7 +67,7 @@
   <sub>A sweep, start to finish: the eye opens → a quiet room → the ring fills and <b>locks on</b> → sensitivity, live → the probe and its check.</sub>
 </p>
 
-### Every screen
+### The screens
 
 <p align="center">
   <img src="images/screens.png" width="100%" alt="Nyx screens, captured from a real Flipper Zero">
@@ -81,6 +81,11 @@
     drifted from the firmware while looking perfectly convincing.
   </sub>
 </p>
+
+<p align="center"><sub>
+  About is the one screen left out of the sheet on purpose: it prints the
+  version number, so a capture of it is wrong from the next release on.
+</sub></p>
 
 ---
 
