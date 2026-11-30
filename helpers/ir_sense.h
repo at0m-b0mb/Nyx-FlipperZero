@@ -5,6 +5,8 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#include "nyx_logic.h"
+
 /* Nyx senses infrared two different ways, because the Flipper's own IR receiver
  * physically cannot do the whole job.
  *
@@ -24,56 +26,6 @@
  *
  * Both paths are listen-only. Nyx never emits IR.
  */
-
-#define NYX_TRACE_LEN 64u // samples kept for the on-screen sweep trace
-
-typedef enum {
-    IrSenseModeAuto, // probe if one is plugged in, else onboard
-    IrSenseModeOnboard,
-    IrSenseModeProbe,
-} IrSenseMode;
-
-typedef enum {
-    IrSenseErrorNone,
-    IrSenseErrorIrBusy, // another IR app holds the receiver
-    IrSenseErrorNoProbe, // probe mode forced, but nothing is on the pin
-    IrSenseErrorAdcBusy, // could not take the ADC
-} IrSenseError;
-
-/* What the emitter looks like, once we can see it well enough to say. */
-typedef enum {
-    IrSourceNone,
-    IrSourceSteady, /**< flat DC light — the night-vision illuminator signature */
-    IrSourceFlicker, /**< ~100/120 Hz — mains-driven lamp, almost never a camera */
-    IrSourcePulsed, /**< fast modulation — remote, beacon, or a PWM'd illuminator */
-} IrSourceKind;
-
-typedef struct {
-    bool armed;
-    IrSenseError error;
-    IrSenseMode active_mode; // never Auto — what Auto actually resolved to
-    bool probe_present; // a probe was detected on the pin
-
-    bool present; // something is emitting IR right now
-    uint8_t level; // 0..100 smoothed signal strength
-    uint8_t peak; // 0..100 strongest since reset
-    int8_t trend; // -1 falling, 0 flat, +1 rising — the "getting warmer" cue
-    IrSourceKind kind;
-    uint32_t hits; // distinct detections since reset
-    uint32_t last_seen_tick;
-
-    /* Probe telemetry (0 in onboard mode) */
-    uint16_t baseline_mv; // ambient null point captured when the sweep armed
-    uint16_t raw_mv; // what the pin reads right now
-    uint16_t ripple_mv; // peak-to-peak within the last window
-    uint16_t freq_hz; // dominant ripple frequency, when there is one
-
-    /* Onboard telemetry (0 in probe mode) */
-    uint32_t edges_per_sec; // IR receiver output transitions — the activity metric
-
-    uint8_t trace[NYX_TRACE_LEN]; // ring buffer of recent level
-    uint8_t trace_head; // index of the newest sample
-} IrStats;
 
 typedef struct IrSense IrSense;
 
