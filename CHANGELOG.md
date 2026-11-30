@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- CI gates the built artifact on alloc footprint, manifest stack and the
+  absence of protocol code, and fails when the UI version constant and
+  `fap_version` disagree.
+- CI builds Momentum and Unleashed from their own SDK indexes, so a custom
+  firmware break cannot ship on a green stock-only run.
+
 ## v1.2
 
 A usability and honesty pass. The engine is unchanged; what changed is whether
