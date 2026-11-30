@@ -12,8 +12,17 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        channel: [release, dev]
-    name: ufbt (${{ matrix.channel }})
+        include:
+          - channel: release
+            index: ""
+          - channel: dev
+            index: ""
+          - channel: release
+            name: momentum
+            index: "https://up.momentum-fw.dev/firmware/directory.json"
+          - channel: release
+            name: unleashed
+            index: "https://up.unleashedflip.com/firmware/directory.json"
     steps:
       - uses: actions/checkout@v4
 
@@ -25,7 +34,12 @@ jobs:
         run: python3 -m pip install --upgrade ufbt
 
       - name: Sync SDK (${{ matrix.channel }})
+        if: matrix.index == ''
         run: ufbt update --channel=${{ matrix.channel }}
+
+      - name: Sync SDK (${{ matrix.channel }}, indexed)
+        if: matrix.index != ''
+        run: ufbt update --index-url=${{ matrix.index }} --channel=release
 
       - name: Build Nyx
         run: ufbt
@@ -46,6 +60,6 @@ jobs:
       - name: Upload .fap
         uses: actions/upload-artifact@v4
         with:
-          name: nyx-fap-${{ matrix.channel }}
+          name: nyx-fap-${{ matrix.name || matrix.channel }}
           path: dist/*.fap
           if-no-files-found: error
