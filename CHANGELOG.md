@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- CI gates the built artifact on alloc footprint, manifest stack and the
+  absence of protocol code, and fails when the UI version constant and
+  `fap_version` disagree.
+
 ## v1.2
 
 A usability and honesty pass. The engine is unchanged; what changed is whether
