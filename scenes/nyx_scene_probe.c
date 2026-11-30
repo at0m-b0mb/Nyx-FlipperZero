@@ -17,6 +17,10 @@ void nyx_scene_probe_on_enter(void* context) {
     /* Seed the pin labels immediately. The reset blanks them, and the first
      * tick is a whole frame away, so without this the wiring page opens
      * showing a pin that does not exist ("E      p0"). */
+    if(ir_sense_probe_pin_count() == 0) {
+        view_dispatcher_switch_to_view(app->view_dispatcher, NyxViewProbe);
+        return;
+    }
     const IrProbePin* pins = ir_sense_probe_pins();
     uint8_t idx = app->settings.probe_pin_index;
     if(idx >= ir_sense_probe_pin_count()) idx = 0;
@@ -49,7 +53,7 @@ bool nyx_scene_probe_on_event(void* context, SceneManagerEvent event) {
             pins[idx].name,
             pins[idx].header_number,
             detected,
-            ir_probe_meter_read_mv(meter));
+            meter ? ir_probe_meter_read_mv(meter) : 0);
         probe_view_tick(app->probe_view);
         consumed = true;
     }
